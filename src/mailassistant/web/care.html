@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Care team · Mail Assistant</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="care">
+  <header class="topbar">
+    <h1>Care team</h1>
+    <label class="who">Watching
+      <input id="user" type="text" maxlength="64" autocomplete="off" spellcheck="false">
+    </label>
+    <span class="spacer"></span>
+    <span id="provider" class="provider"></span>
+    <span id="live" class="live" title="Refreshes every few seconds">● live</span>
+    <a class="small-link" href="/elder" target="_blank" rel="noopener">Open elder view</a>
+    <a class="small-link" href="/ops" target="_blank" rel="noopener">Engineering</a>
+    <a class="small-link" href="/">Home</a>
+  </header>
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+  <main id="view"></main>
+  <aside id="drawer" class="drawer hidden" aria-label="Details"></aside>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <script src="/static/common.js"></script>
+  <script src="/static/care.js"></script>
+</body>
+</html>

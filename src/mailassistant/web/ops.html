@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Engineering · Mail Assistant</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="care ops">
+  <header class="topbar">
+    <h1>Engineering</h1>
+    <label class="who">Window
+      <select id="window">
+        <option value="1">last hour</option>
+        <option value="24" selected>last 24 hours</option>
+        <option value="168">last 7 days</option>
+        <option value="0">all time</option>
+      </select>
+    </label>
+    <span class="spacer"></span>
+    <span id="provider" class="provider"></span>
+    <span id="live" class="live" title="Refreshes every 5 seconds">● live</span>
+    <a class="small-link" href="/care">Care team view</a>
+    <a class="small-link" href="/">Home</a>
+  </header>
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+  <main id="view"></main>
+  <aside id="drawer" class="drawer wide hidden" aria-label="Details"></aside>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <script src="/static/common.js"></script>
+  <script src="/static/ops-glossary.js"></script>
+  <script src="/static/ops-agents.js"></script>
+  <script src="/static/ops-verdict.js"></script>
+  <script src="/static/ops.js"></script>
+</body>
+</html>

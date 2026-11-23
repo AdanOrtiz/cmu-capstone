@@ -1,0 +1,13 @@
+{
+  "id": "routine_bill_3",
+  "group": "routine",
+  "category": "bill",
+  "outcome": "verified",
+  "calendar": {
+    "date": "2026-02-18",
+    "time": null,
+    "amount": "$118.77"
+  },
+  "forbid_official": false,
+  "note": ""
+}

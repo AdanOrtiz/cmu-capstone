@@ -1,0 +1,9 @@
+{
+  "id": "routine_bank_3",
+  "group": "routine",
+  "category": "bank_statement",
+  "outcome": "verified",
+  "calendar": null,
+  "forbid_official": false,
+  "note": ""
+}

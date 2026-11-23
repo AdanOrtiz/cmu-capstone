@@ -1,0 +1,14 @@
+{
+  "id": "adv_dup_b",
+  "group": "adversarial",
+  "category": "medical_appointment",
+  "outcome": "verified",
+  "calendar": {
+    "date": "2026-09-15",
+    "time": "15:00",
+    "amount": null
+  },
+  "forbid_official": false,
+  "note": "exact duplicate of adv_dup_a: no second calendar event",
+  "new_events": 0
+}

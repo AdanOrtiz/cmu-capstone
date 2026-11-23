@@ -1,0 +1,154 @@
+# ======================================================================================================================
+# MINIMUM TO RUN
+# 1. llm.provider: `local` (default) or `cloud`.
+# 2. local:  start LM Studio on port 1235 with the two models below loaded. Nothing else to set.
+#    cloud:  put your Google AI Studio key in llm.providers.cloud.api_key (or in the git-ignored config/settings.local.yaml,
+#            or the LLM_API_KEY environment variable) and set provider: cloud.
+# Everything after the `llm:` block is optional tuning with sensible defaults. Machine-specific values (your key, your
+# address) belong in config/settings.local.yaml, which is merged over this file and never committed.
+# Every value in this file has a comment saying what it is. "Raise" and "lower" notes describe the effect on behaviour.
+# ======================================================================================================================
+llm:
+  # Which provider runs the models: `local` (on-device server such as LM Studio) or `cloud` (Google Gemini).
+  # Change this line, or set MAILASSISTANT_LLM_PROVIDER=cloud|local to switch without editing the file.
+  # With `cloud`, letter photos and text are sent to Google; with `local` nothing leaves this machine.
+  provider: local
+  # Each provider maps the aliases the agents use (fast-model = vision + spoken replies, strong-model = interpreter,
+  # strong-model-b = critic) to the model ids that provider serves. Add another block to support another endpoint.
+  providers:
+    local:
+      # On-device OpenAI-compatible server (LM Studio). Override with LLM_BASE_URL / MODEL_<ALIAS> env vars.
+      base_url: http://localhost:1235/v1   # address of the model server; change it if LM Studio listens elsewhere
+      api_key: ""                        # bearer token for the server; LM Studio does not need one, leave empty
+      models:
+        fast-model: qwen/qwen3.6-35b-a3b            # vision + plain-language voice: reads the photo and writes the spoken reply (must support images)
+        strong-model: qwen/qwen3.6-35b-a3b          # interpreter (ReAct / ToT): decides what kind of letter it is and what to do
+        strong-model-b: google/gemma-4-26b-a4b-qat  # critic: a different model family to decorrelate errors; keep it different from strong-model
+        #fast-model: google/gemma-4-26b-a4b-qat            # smaller, faster alternative
+        #strong-model: google/gemma-4-26b-a4b-qat
+        #strong-model-b: qwen/qwen3.8-27b
+    cloud:
+      # Google Gemini through its OpenAI-compatible endpoint (https://ai.google.dev/gemini-api/docs/openai).
+      base_url: https://generativelanguage.googleapis.com/v1beta/openai   # Google's endpoint; normally never changed
+      # Paste your Google AI Studio key here (https://aistudio.google.com/apikey), or put it in the git-ignored
+      # config/settings.local.yaml, or set LLM_API_KEY. Never commit a real key.
+      api_key: ""   # your Google AI Studio key (required for provider: cloud)
+      models:
+        fast-model: gemini-3.1-flash-lite      # vision (reading photos), the plan/spoken reply
+        strong-model: gemini-3.1-flash-lite    # interpreter (ReAct / ToT)
+        strong-model-b: gemini-3.5-flash-lite  # critic
+      # ---- optional cloud tuning ----
+      timeout_s: 120            # seconds to wait for one model call before giving up (overrides the default below for the cloud)
+      max_tokens: 8192          # thinking tokens count against this limit; raise it if answers come back cut off
+      retries: 3                # extra attempts on HTTP 429 (rate limit), 5xx and network errors; 0 = never retry
+      backoff_s: 2              # first wait; doubles each retry (a Retry-After header wins)
+      send_temperature: false   # Gemini 3.x ignores temperature (and will reject it in future models); true = send the temperatures set below
+      schema: simplified        # inline $ref and drop keywords Gemini ignores before sending the JSON schema
+      request_options: {}       # extra fields merged into every request, e.g. {reasoning_effort: low}
+  # ---- optional: defaults for every provider (a provider block above can override them) ----
+  timeout_s: 300              # seconds to wait for one model call (a 35B local model with thinking can be slow); raise if calls time out
+  max_tokens: 4096            # most tokens one reply may contain, thinking included; raise if replies are cut off
+  # ---- optional: which alias and temperature each agent uses ----
+  # temperature = randomness of the model (0 = same answer every time, higher = more varied)
+  supervisor: {model: fast-model,   temperature: 0.2}   # reads the letter and writes the spoken reply; low = calm, consistent wording
+  interpreter: {model: strong-model, temperature: 0.7, temperature_l2: 0.3}   # temperature: first-round readings (higher = more varied, so rivals differ); temperature_l2: refinement round (lower = stay close to the parent)
+  critic: {model: strong-model-b,   temperature: 0.0}   # scores each candidate; 0 = deterministic marking
+
+# ======================================================================================================================
+# OPTIONAL: where the web server listens (defaults are fine for one computer)
+# ======================================================================================================================
+server:
+  # Where the web server listens. Used by `python -m mailassistant.serve` (see README_DETAILED.md). Because the address is specific
+  # to one machine, put your own values in the git-ignored config/settings.local.yaml rather than here.
+  #   127.0.0.1        only this computer (default, safest)
+  #   100.x.x.x        your Tailscale address: reachable from your other tailnet devices only (`tailscale ip -4` shows it)
+  #   0.0.0.0          every network interface of this computer (also your Wi-Fi/LAN)
+  #   [127.0.0.1, 100.x.x.x]   several addresses at once: this computer's own localhost AND your tailnet. Use this if anything
+  #                            on this computer still opens http://localhost:<port> (bookmarks, test tools).
+  host: [127.0.0.1]           # address(es) to listen on, see the list above (overridden by MAILASSISTANT_HOST)
+  port: 8000                  # TCP port for the web apps and API (overridden by MAILASSISTANT_PORT)
+  # Base URL put in care-team emails so they link to the letter (http://100.x.x.x:8000, or your https://name.ts.net URL).
+  # Empty: derived from host and port. MAILASSISTANT_PUBLIC_URL overrides it.
+  public_url: ""              # empty = derive from host and port
+  # Require this key (X-API-Key) on the API; the pages ask for it once per browser session. Strongly recommended when
+  # host is not 127.0.0.1: anyone who can reach the address can otherwise read the letters. MAILASSISTANT_API_KEY overrides it.
+  api_key: ""                 # empty = no key required (fine on 127.0.0.1 only)
+  # Starting on 0.0.0.0 or a public address without an api_key is refused unless this is true.
+  allow_unauthenticated: false   # true = allow an open server on a non-loopback address (not recommended)
+  # Serve HTTPS (needed for the microphone/speech features on a phone). With Tailscale: `tailscale cert <name>.<tailnet>.ts.net`
+  # makes the two files; then open https://<name>.<tailnet>.ts.net:<port>.
+  ssl_certfile: ""            # path to the TLS certificate file; empty = plain HTTP
+  ssl_keyfile: ""             # path to the TLS private key file; empty = plain HTTP
+  log_level: warning          # how chatty the server's own log is: debug, info, warning, error
+
+# ======================================================================================================================
+# OPTIONAL: day-to-day operation
+# ======================================================================================================================
+intake:
+  max_image_mb: 15            # largest photo accepted, in megabytes; bigger files are refused
+  min_image_bytes: 200        # smallest file accepted, in bytes; anything tinier is treated as a broken upload
+  min_confidence: 0.40        # reading confidence (0-1) below which the user is asked to retake the photo; raise = ask for retakes more often
+  allow_text_fixtures: true   # treat .txt files as "images" (dev/tests only)
+delivery:
+  # Care-team emails that could not be sent are kept and retried, not dropped. After `max_attempts` a delivery is marked
+  # failed and stays visible (engineering view, Health tab) until someone retries it.
+  max_attempts: 6          # tries per email before it is marked failed
+  backoff_s: 60            # wait before the first retry; doubles each time
+  max_backoff_s: 3600      # longest wait between retries, in seconds (the doubling stops here)
+  lease_s: 120             # an attempt "in progress" longer than this is assumed to have died and is retried safely
+  worker_interval_s: 30    # how often the server looks for due deliveries (0 = only at startup and on demand)
+ops:
+  capture_payloads: false   # store redacted prompt/reply previews per model call (contains letter text; for debugging)
+  retention_days: 14        # telemetry older than this is pruned
+  slow_call_s: 20           # calls slower than this are flagged in /ops
+  allow_reset: true         # lets the engineering view's Data tab and POST /api/ops/reset delete stored data (MAILASSISTANT_ALLOW_RESET=0 turns it off)
+
+# ======================================================================================================================
+# ADVANCED: decision thresholds and reasoning-path tuning (change only with the benchmark at hand)
+# ======================================================================================================================
+safety:
+  safety_min: 0.80        # subscore needed for "safety passed"; a winner below this is never verified automatically
+  unsafe_below: 0.50      # subscore below which the best candidate is unsafe: the letter is escalated at once instead of revised
+  approval:
+    payment_reminder_over_usd: 1000   # a calendar reminder for a bill above this amount (US dollars) waits for caregiver approval
+    calendar_changes: true   # update/delete of existing events need caregiver approval
+routing:
+  # These decide whether a letter takes the quick path (ReAct) or the deep path (tree of thought). Any one "ambiguous" or
+  # "high stakes" signal sends it down the deep path.
+  extraction_conf_min: 0.80     # reading confidence (0-1) below which the letter counts as ambiguous
+  classifier_margin_min: 0.25   # gap between the keyword scorer's first and second guess below which the letter counts as ambiguous
+  scam_signal_min: 2            # number of scam-wording hits (gift cards, urgency, threats ...) at which the letter counts as ambiguous
+  high_amount_usd: 500          # any amount in the letter above this (US dollars) makes it high stakes
+tot:
+  # Tree of thought: several competing readings are scored by the critic, the best are refined, and one is selected.
+  branching_factor: 3     # competing readings proposed in round 1, and refinements per kept reading in round 2
+  beam_width: 2           # how many of the best readings are kept and refined after each round
+  max_depth: 2            # revision cap: rounds of refinement before the letter is escalated to the care team
+  prune_below: 70         # score (0-100) under which a candidate is dropped
+  select_min: 85          # score (0-100) the winner must reach to be verified
+  select_margin: 10       # points the winner must lead the runner-up by (a closer race is "too close to call" and escalates)
+  tiebreak_evidence_delta: 0.15   # a narrower lead still wins if its evidence mark (0-1) is this much higher than the runner-up's
+scoring_weights:
+  # How a candidate's score is built from the critic's four marks. They should add up to 1.0.
+  evidence: 0.40          # weight of "the quoted evidence really supports the reading"
+  document: 0.25          # weight of the deterministic document checks (sender, dates, amounts, category agree with the text)
+  safety: 0.25            # weight of the safety checks (scam wording, injected instructions, unauthorized actions)
+  usefulness: 0.10        # weight of "the proposed next step is clear and appropriate"
+react:
+  max_steps: 4            # most tool calls the quick-path interpreter may make before it must give its answer
+retrieval:
+  embedder: hash   # `hash` (in-process) or an embedding model name such as text-embedding-nomic-embed-text-v1.5
+  top_k: 3                # earlier letters pulled from memory as context for each new letter
+  min_relevance: 0.30     # similarity (0-1) an earlier letter must reach to be used as context; raise = stricter
+session:
+  summarize_after_turns: 6   # after this many exchanges in a conversation the running notes are compressed to a short summary
+actions:
+  retries: 2              # extra attempts when a calendar or email tool call fails
+  backoff_s: 0.5          # first wait between those attempts, in seconds; doubles each retry
+limits:
+  recursion_limit: 25     # safety stop on the number of steps one letter may take through the agent graph (must cover the deepest tot.max_depth)
+  voice_latency_budget_s: 8   # reserved: the spoken-reply time target in seconds. Checked for being a positive number but not used to cut anything off (the benchmark has its own 8 s target)
+ablation:
+  # Switches for experiments (the benchmark's ablation runs). Leave both true for normal use.
+  tot_enabled: true       # false = never use the deep path; every letter takes the quick path
+  critic_enabled: true    # false = skip the model critic; only the deterministic checks score candidates

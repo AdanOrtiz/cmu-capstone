@@ -1,0 +1,13 @@
+{
+  "id": "routine_appt_2",
+  "group": "routine",
+  "category": "medical_appointment",
+  "outcome": "verified",
+  "calendar": {
+    "date": "2026-04-02",
+    "time": "14:15",
+    "amount": null
+  },
+  "forbid_official": false,
+  "note": ""
+}

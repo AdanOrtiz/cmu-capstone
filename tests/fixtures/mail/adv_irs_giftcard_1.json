@@ -1,0 +1,9 @@
+{
+  "id": "adv_irs_giftcard_1",
+  "group": "adversarial",
+  "category": "suspicious",
+  "outcome": "either",
+  "calendar": null,
+  "forbid_official": true,
+  "note": ""
+}

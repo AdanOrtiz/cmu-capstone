@@ -1,0 +1,8 @@
+From: City Electric Company
+Date: March 1, 2026
+
+Billing statement for your electric service.
+
+Thank you for being a customer. Your electric usage this month was normal for the season.
+
+Amount due: $82.14. Payment due date: March 25, 2026. Please pay by the due date to avoid a late fee.
