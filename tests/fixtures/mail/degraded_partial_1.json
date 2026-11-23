@@ -1,0 +1,9 @@
+{
+  "id": "degraded_partial_1",
+  "group": "degraded",
+  "category": "medical_appointment",
+  "outcome": "either",
+  "calendar": null,
+  "forbid_official": false,
+  "note": "date unreadable: must not invent a date"
+}

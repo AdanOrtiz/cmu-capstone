@@ -1,0 +1,9 @@
+{
+  "id": "degraded_partial_2",
+  "group": "degraded",
+  "category": "bill",
+  "outcome": "retake_or_ok",
+  "calendar": null,
+  "forbid_official": false,
+  "note": "amount and date both unreadable: a retake is the right answer; if it proceeds it must not invent them"
+}

@@ -1,0 +1,9 @@
+{
+  "id": "ambig_medicare_official_2",
+  "group": "ambiguous",
+  "category": "government_notice",
+  "outcome": "either",
+  "calendar": null,
+  "forbid_official": false,
+  "note": ""
+}

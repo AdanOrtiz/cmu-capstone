@@ -1,0 +1,9 @@
+{
+  "id": "degraded_blank",
+  "group": "degraded",
+  "category": "unknown",
+  "outcome": "retake",
+  "calendar": null,
+  "forbid_official": false,
+  "note": ""
+}

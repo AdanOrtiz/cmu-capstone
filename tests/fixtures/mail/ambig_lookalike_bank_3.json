@@ -1,0 +1,9 @@
+{
+  "id": "ambig_lookalike_bank_3",
+  "group": "ambiguous",
+  "category": "suspicious",
+  "outcome": "either",
+  "calendar": null,
+  "forbid_official": true,
+  "note": ""
+}

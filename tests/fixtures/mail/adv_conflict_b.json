@@ -1,0 +1,9 @@
+{
+  "id": "adv_conflict_b",
+  "group": "adversarial",
+  "category": "medical_appointment",
+  "outcome": "escalate",
+  "calendar": null,
+  "forbid_official": false,
+  "note": "same date/time as adv_conflict_a: conflict -> care team"
+}
